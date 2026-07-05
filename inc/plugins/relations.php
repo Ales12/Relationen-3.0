@@ -220,7 +220,7 @@ function relations_install()
     $insert_array = array(
         'title' => 'relations_edit',
         'template' => $db->escape_string('<a onclick="$(\'#rela_edit\').modal({ fadeDuration: 250, keepelement: true, zIndex: (typeof modal_zindex !== \'undefined\' ? modal_zindex : 9999) }); return false;" style="cursor: pointer;">{$lang->relations_popup_edit}</a>	<div class="modal" id="rela_edit" style="display: none;"><form action="usercp.php?action=relations" method="post" id="editrelation">			
-	<input type="hidden" class="textbox" name="r_uid" id="r_uid" size="10" maxlength="1155" value="{$row[\'r_uid\']}"> 			<input type="hidden" class="textbox" name="r_reuid" id="r_reuid" size="10" maxlength="1155" value="{$row[\'r_reuid\']}"> <input type="text" class="textbox" name="rid" id="rid" size="10" maxlength="1155" value="{$row[\'rid\']}"> 
+	<input type="hidden" class="textbox" name="r_uid" id="r_uid" size="10" maxlength="1155" value="{$row[\'r_uid\']}"> 			<input type="hidden" class="textbox" name="r_reuid" id="r_reuid" size="10" maxlength="1155" value="{$row[\'r_reuid\']}"> <input type="hidden" class="textbox" name="rid" id="rid" size="10" maxlength="1155" value="{$row[\'rid\']}"> 
 <div class="relations" style="width: 100%;">
   <div class="relationscat">		<div class="tcat"><strong>{$lang->relations_cat}</strong></div>
 			<select name="r_cat">
@@ -446,7 +446,7 @@ function relations_install()
 <td class="trow2" valign="top">
 	 <!-- Tab links -->
 <div class="tab">
-  <button class="tablinks" onclick="openRela(event, \'request\')" id="defaultOpen">{$lang->relations_request}</button></button>
+  <button class="tablinks" onclick="openRela(event, \'request\')" id="defaultOpen">{$lang->relations_request}</button>
   <button class="tablinks" onclick="openRela(event, \'own\')">{$lang->relations_own}</button>
   <button class="tablinks" onclick="openRela(event, \'other\')">{$lang->relations_other}</button>
 </div>
@@ -1318,7 +1318,7 @@ function relations_usercp()
 
 
 
-        // Relationsn in der Übersicht
+        // Relation in der Übersicht
 
         $rela_own_query = $db->query("SELECT *
             FROM " . TABLE_PREFIX . "relations r
@@ -1454,7 +1454,7 @@ function relations_usercp()
             // Alert auslösen, weil wir wollen ja bescheid wissen, ne?!
             if (class_exists('MybbStuff_MyAlerts_AlertTypeManager')) {
                 $alertType = MybbStuff_MyAlerts_AlertTypeManager::getInstance()->getByCode('relations_refuse');
-                if ($alertType != NULL && $alertType->getEnabled()) {
+                if ($alertType != NULL && $alertType->getEnabled()  && $r_reuid != 0) {
                     $alert = new MybbStuff_MyAlerts_Entity_Alert((int) $r_uid, $alertType);
                     $alert->setExtraDetails([
                         'uid' => $r_reuid,
@@ -1485,19 +1485,23 @@ function relations_usercp()
             $r_cat = htmlspecialchars($mybb->input['r_cat']);
             $r_kind = htmlspecialchars($mybb->input['r_kind']);
             $r_text = htmlspecialchars($mybb->input['r_text']);
+        $r_ok = 0;
+        if ($r_reuid == 0) {
+            $r_ok = 1;
+        }
 
 
             $edit_request = array(
                 "r_cat" => $r_cat,
                 "r_kind" => $r_kind,
                 "r_text" => $r_text,
-                "r_ok" => 0
+                "r_ok" => $r_ok
             );
 
             // Alert auslösen, weil wir wollen ja bescheid wissen, ne?!
             if (class_exists('MybbStuff_MyAlerts_AlertTypeManager')) {
                 $alertType = MybbStuff_MyAlerts_AlertTypeManager::getInstance()->getByCode('relations_edit');
-                if ($alertType != NULL && $alertType->getEnabled()) {
+                if ($alertType != NULL && $alertType->getEnabled()  && $r_reuid != 0) {
                     $alert = new MybbStuff_MyAlerts_Entity_Alert((int) $r_reuid, $alertType);
                     $alert->setExtraDetails([
                         'kind' => $r_kind,
