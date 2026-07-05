@@ -125,12 +125,27 @@ function relations_install()
             'value' => 'fid2',
             'disporder' => 6
         ),
+                // A select box
+        'relations_choose_birthday' => array(
+            'title' => 'Wird in einem Profilfeld das Gebursdatum eingefügt?',
+            'description' => 'Gebe hier die fid-ID an, in welchem der Geburtstag eingetragen wird. Sonst nutzt er das Mybb System:',
+            'optionscode' => 'yesno',
+            'value' => 0,
+            'disporder' => 7
+        ),
+                'relations_birthday_fid' => array(
+            'title' => 'Profilfeld für Geburtstag',
+            'description' => 'Gebe hier die fid-ID an, in welchem das Geburtsdatum eingetragen wird:',
+            'optionscode' => 'text',
+            'value' => 'fid2',
+            'disporder' =>8
+        ),
         'relations_date' => array(
             'title' => 'Inplayzeitraum',
             'description' => 'Gebe hier das Datum des <b>letzten</b> Inplaytags ein. <b>Actung!</b> Muss bei jedem Zeitsprung angepasst werden.',
             'optionscode' => 'text',
             'value' => '00.00.0000',
-            'disporder' => 7
+            'disporder' => 9
         ),
 
         'relations_job' => array(
@@ -138,7 +153,7 @@ function relations_install()
             'description' => 'Wenn du den Plugin installiert hast und daraus den Job ausgelesen haben möchtest.',
             'optionscode' => 'yesno',
             'value' => 0,
-            'disporder' => 8
+            'disporder' => 10
         ),
 
     );
@@ -377,7 +392,7 @@ function relations_install()
     $insert_array = array(
         'title' => 'relations_profile_edit_npc',
         'template' => $db->escape_string('<a onclick="$(\'#rela_edit_{$rela[\'rid\']}\').modal({ fadeDuration: 250, keepelement: true, zIndex: (typeof modal_zindex !== \'undefined\' ? modal_zindex : 9999) }); return false;" style="cursor: pointer;">{$lang->relations_popup_edit}</a>	<div class="modal" id="rela_edit_{$rela[\'rid\']}" style="display: none;"><form action="member.php?action=profile&uid={$memprofile}" method="post" id="editrelation">			
-	<input type="hidden" class="textbox" name="r_uid" id="r_uid" size="10" maxlength="1155" value="{$rela[\'r_uid\']}"> 			<input type="hidden" class="textbox" name="r_reuid" id="r_reuid" size="10" maxlength="1155" value="{$row[\'r_reuid\']}"> <input type="hidden" class="textbox" name="rid" id="rid" size="10" maxlength="1155" value="{$rela[\'rid\']}"> 
+	<input type="hidden" class="textbox" name="r_uid" id="r_uid" size="10" maxlength="1155" value="{$rela[\'r_uid\']}"> 			<input type="hidden" class="textbox" name="r_reuid" id="r_reuid" size="10" maxlength="1155" value="{$rela[\'r_reuid\']}"> <input type="hidden" class="textbox" name="rid" id="rid" size="10" maxlength="1155" value="{$rela[\'rid\']}"> 
 <div class="npc_relations" style="width: 100%;">
   <div class="charaname">
 <div class="tcat"><strong>{$lang->relations_name}</strong></div>
@@ -514,7 +529,8 @@ document.getElementById("defaultOpen").click();
     $css = array(
         'name' => 'relations.css',
         'tid' => 1,
-        'attachedto' => '.relation_flex{
+        'attachedto' => '',
+        "stylesheet" => '.relation_flex{
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
@@ -714,7 +730,6 @@ border-bottom: 1px solid #0f0f0f;
 	text-align: center;
 	padding: 5px;
 }',
-        "stylesheet" => '',
         'cachefile' => $db->escape_string(str_replace('/', '', 'relations.css')),
         'lastmodified' => time()
     );
@@ -757,7 +772,8 @@ function relations_uninstall()
     $db->query("DELETE FROM " . TABLE_PREFIX . "settings WHERE name='relations_age_fid'");
     $db->query("DELETE FROM " . TABLE_PREFIX . "settings WHERE name='relations_job'");
     $db->query("DELETE FROM " . TABLE_PREFIX . "settings WHERE name='relations_date'");
-
+    $db->query("DELETE FROM " . TABLE_PREFIX . "settings WHERE name='relations_choose_birthday'");
+        $db->query("DELETE FROM " . TABLE_PREFIX . "settings WHERE name='relations_birthday_fid'");
     $db->delete_query("templates", "title LIKE '%relations%'");
 
     require_once MYBB_ADMIN_DIR . "inc/functions_themes.php";
@@ -848,9 +864,8 @@ function relations_settings_peek(&$peekers)
 
     if ($relations_settings_peeker) {
         $peekers[] = 'new Peeker($(".setting_relations_avatar"), $("#row_setting_relations_avatar_fid"),/1/,true)';
-    }
-    if ($relations_settings_peeker) {
         $peekers[] = 'new Peeker($(".setting_relations_age"), $("#row_setting_relations_age_fid"),/1/,true)';
+        $peekers[] = 'new Peeker($(".setting_relations_choose_birthday"), $("#row_setting_relations_birthday_fid"),/1/,true)';
     }
 }
 
@@ -878,11 +893,14 @@ function relations_profile()
     $cat_setting = explode(", ", $mybb->settings['relations_cat']);
     $avatar = $mybb->settings['relations_avatar'];
     $avatar_fid = $mybb->settings['relations_avatar_fid'];
-    $job = $mybb->settings['relations_job'];
-    $age = $mybb->settings['relations_age'];
+    $showjob = $mybb->settings['relations_job'];
+    $showage = $mybb->settings['relations_age'];
     $age_fid = $mybb->settings['relations_age_fid'];
+    $birthdayfield = $mybb->settings['relations_choose_birthday'];
+    $birthday_fid = $mybb->settings['relations_birthday_fid'];
     $default_avatar = $mybb->settings['relations_default'];
     $inplaydate = $mybb->settings['relations_date'];
+
 
     foreach ($cat_setting as $cat) {
 
@@ -947,7 +965,7 @@ function relations_profile()
         $relations_bit = "";
 
 
-        $get_relas = $db->query("SELECT *
+        $get_relas = $db->query("SELECT *, r.rid
         FROM " . TABLE_PREFIX . "relations r
         LEFT JOIN " . TABLE_PREFIX . "users u
         on (r.r_reuid = u.uid)
@@ -997,7 +1015,9 @@ function relations_profile()
                     $avatar = $rela['avatar'];
                 }
                 $kind = $rela['r_kind'];
-                if ($age == 0) {
+           
+                if ($showage == 0) {
+                    if($birthdayfield == 0){
                     if (!empty($rela['birthday'])) {
                         // einmal den Geburtstag auseinandernehmen
                         $explode_birthday = explode("-", $rela['birthday']);
@@ -1030,13 +1050,51 @@ function relations_profile()
                     } else {
                         $age = "0 Jahre";
                     }
+                    } elseif($birthdayfield == 1){
+                       
+                  if (!empty($rela[$birthday_fid])) {
+                        // einmal den Geburtstag auseinandernehmen
+                        $explode_birthday = explode(".", $rela[$birthday_fid]);
+
+
+                        // nun ist jeder Part vom Geburtstag ein eigener Array eingetrag. Jetzt zieh ich sie mir einzeln. Arrays beginnen immer bei 0, weswegen die erste Position die 0 ist.
+                        $birth_day = sprintf('%02d',$explode_birthday[0]);
+                        $birth_month = sprintf('%02d',$explode_birthday[1]);
+                        $birth_year = $explode_birthday[2];
+
+                        $birth_year_count = strlen($birth_year);
+
+                        // dann gucken wir mal, ob das Geburtsjahr 4 Ziffern hat, sonst müssen wir auffüllen.
+                        if ($birth_year_count < 4) {
+                            $zero = "";
+                            for ($i = $birth_year_count; $i <= 3; $i++) {
+                                $zero = "0";
+                            }
+                            $birthyear = $zero . $birth_year;
+
+                        } else {
+                            $birthyear = $birth_year;
+                        }
+
+                        // wir formatieren Geburtstag neu :) und berechnen den Geburtstag daraus.
+
+                        $charabirthday = new DateTime($birth_day . "." . $birth_month . "." . $birthyear);
+                        $interval = $inplay->diff($charabirthday);
+                        $age = $interval->format("%Y Jahre");
+
+                    } else {
+                        $age = "0 Jahre";
+                    }
+                    }
                 } else {
                     $age = $rela[$age_fid] . " Jahre";
                 }
 
-                if ($job == 1) {
-                    if (!empty($rela['job'])) {
-                        $job = $rela['job'];
+         
+
+                if ($showjob == 1) {
+                    if (!empty($rela['jtitle'])) {
+                        $job = $rela['jtitle'];
                     } else {
                         $job = $lang->relations_profile_job;
                     }
@@ -1070,6 +1128,9 @@ function relations_profile()
         $r_age = $mybb->input['r_age'];
         $r_job = htmlspecialchars($mybb->input['r_job']);
         $r_text = htmlspecialchars($mybb->input['r_text']);
+        $r_ok = 0;
+
+        echo($r_reuid);
         if ($r_reuid == 0) {
             $r_ok = 1;
         }
@@ -1226,11 +1287,9 @@ function relations_usercp()
 
         $request_query = $db->query("SELECT *
         FROM " . TABLE_PREFIX . "relations r
-        JOIN " . TABLE_PREFIX . "users u
-        on (r.r_uid = u.uid)
         WHERE r.r_reuid = '" . $uid . "'
         and r.r_ok = 0
-        ORDER BY u.username ASC, r.r_cat ASC
+        ORDER BY  r.r_cat ASC
         ");
 
         while ($row = $db->fetch_array($request_query)) {
@@ -1243,7 +1302,8 @@ function relations_usercp()
 
             $count_request++;
 
-            $charaname = $row['username'];
+            $get_user = get_user($row['r_uid']);
+            $charaname = build_profile_link($get_user['username'], $get_user['uid']);
             $kind = $row['r_kind'];
             $cat = $row['r_cat'];
             $relatext = $parser->parse_message($row['r_text'], $options);
@@ -1264,11 +1324,9 @@ function relations_usercp()
 
         $rela_own_query = $db->query("SELECT *
             FROM " . TABLE_PREFIX . "relations r
-        JOIN " . TABLE_PREFIX . "users u
-        on (r.r_reuid = u.uid)
         WHERE r.r_uid = '" . $uid . "'
         and r.r_ok = 1
-        ORDER BY u.username ASC, r.r_cat ASC
+        ORDER BY r.r_cat ASC
     ");
 
         while ($row = $db->fetch_array($rela_own_query)) {
@@ -1281,7 +1339,8 @@ function relations_usercp()
 
             $count_own++;
 
-            $charaname = $row['username'];
+            $get_user = get_user($row['r_uid']);
+            $charaname = build_profile_link($get_user['username'], $get_user['uid']);
             $kind = $row['r_kind'];
             $cat = $row['r_cat'];
             $relatext = $parser->parse_message($row['r_text'], $options);
@@ -1313,11 +1372,9 @@ function relations_usercp()
 
         $rela_own_query = $db->query("SELECT *
             FROM " . TABLE_PREFIX . "relations r
-        JOIN " . TABLE_PREFIX . "users u
-        on (r.r_reuid = u.uid)
         WHERE r.r_reuid = '" . $uid . "'
         and r.r_ok = 1
-        ORDER BY u.username ASC, r.r_cat ASC
+        ORDER BY r.r_cat ASC
     ");
 
         while ($row = $db->fetch_array($rela_own_query)) {
@@ -1330,7 +1387,8 @@ function relations_usercp()
 
             $count_other++;
 
-            $charaname = $row['username'];
+            $get_user = get_user($row['r_uid']);
+            $charaname = build_profile_link($get_user['username'], $get_user['uid']);
             $kind = $row['r_kind'];
             $cat = $row['r_cat'];
             $relatext = $parser->parse_message($row['r_text'], $options);
@@ -1355,15 +1413,11 @@ function relations_usercp()
         }
 
         // Relationsanfrage bestätigen
-        $accept = "";
+
         if (isset($mybb->input['accepted'])) {
             $accept = $mybb->input['accepted'];
-        }
-        $r_uid = 0;
-        if (isset($mybb->input['uid'])) {
-            $r_uid = $mybb->input['uid'];
-        }
-        if ($accept) {
+            $uid = $mybb->input['uid'];
+
             $accept_request = array(
                 "r_ok" => 1
             );
@@ -1376,9 +1430,9 @@ function relations_usercp()
             if (class_exists('MybbStuff_MyAlerts_AlertTypeManager')) {
                 $alertType = MybbStuff_MyAlerts_AlertTypeManager::getInstance()->getByCode('relations_accept');
                 if ($alertType != NULL && $alertType->getEnabled()) {
-                    $alert = new MybbStuff_MyAlerts_Entity_Alert((int) $r_uid, $alertType);
+                    $alert = new MybbStuff_MyAlerts_Entity_Alert((int) $uid, $alertType);
                     $alert->setExtraDetails([
-                        'uid' => $r_uid,
+                        'uid' => $uid,
                         'kind' => $kind,
                         'cat' => $cat
                     ]);
@@ -1392,11 +1446,9 @@ function relations_usercp()
         }
 
         // Relationsanfrage ablehnen
-        $refuse = "";
-        if (isset($mybb->input['refuse'])) {
+
+        if (isset($mybb->input['refuse'])) { 
             $refuse = $mybb->input['refuse'];
-        }
-        if ($refuse) {
             $rela_infos = $db->fetch_array($db->simple_select("relations", "*", "rid = {$refuse}"));
             $kind = $rela_infos['r_kind'];
             $cat = $rela_infos['r_cat'];
@@ -1420,6 +1472,12 @@ function relations_usercp()
             redirect("usercp.php?action=relations");
         }
 
+        if (isset($mybb->input['delete'])) { 
+            $delete = $mybb->input['delete'];
+          
+            $db->delete_query("relations", "rid = {$delete}");
+            redirect("usercp.php?action=relations");
+        }
 
         // Relation ändern
         if (isset($mybb->input['editrelation'])) {
