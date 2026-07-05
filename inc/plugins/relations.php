@@ -364,7 +364,7 @@ function relations_install()
 
     $insert_array = array(
         'title' => 'relations_profile_edit',
-        'template' => $db->escape_string('<a onclick="$(\'#rela_edit_{$rela[\'rid\']}\').modal({ fadeDuration: 250, keepelement: true, zIndex: (typeof modal_zindex !== \'undefined\' ? modal_zindex : 9999) }); return false;" style="cursor: pointer;">{$lang->relations_popup_edit}</a>	<div class="modal" id="rela_edit_{$rela[\'rid\']}" style="display: none;"><form action="member.php?action=profile&uid={$memprofile}" method="post" id="editrelation">			
+        'template' => $db->escape_string('<a onclick="$(\'#rela_edit_{$rela[\'rid\']}\').modal({ fadeDuration: 250, keepelement: true, zIndex: (typeof modal_zindex !== \'undefined\' ? modal_zindex : 9999) }); return false;" style="cursor: pointer;">{$lang->relations_popup_edit}</a>	<div class="modal" id="rela_edit_{$rela[\'rid\']}" style="display: none;"><form action="member.php?action=profile&uid={$memprofile[\'uid\']}" method="post" id="editrelation">			
 	<input type="hidden" class="textbox" name="r_uid" id="r_uid" size="10" maxlength="1155" value="{$rela[\'r_uid\']}"> 			<input type="hidden" class="textbox" name="r_reuid" id="r_reuid" size="10" maxlength="1155" value="{$rela[\'r_reuid\']}"> <input type="hidden" class="textbox" name="rid" id="rid" size="10" maxlength="1155" value="{$rela[\'rid\']}"> 
 <div class="relations" style="width: 100%;">
   <div class="relationscat">		<div class="tcat"><strong>{$lang->relations_cat}</strong></div>
@@ -391,7 +391,7 @@ function relations_install()
 
     $insert_array = array(
         'title' => 'relations_profile_edit_npc',
-        'template' => $db->escape_string('<a onclick="$(\'#rela_edit_{$rela[\'rid\']}\').modal({ fadeDuration: 250, keepelement: true, zIndex: (typeof modal_zindex !== \'undefined\' ? modal_zindex : 9999) }); return false;" style="cursor: pointer;">{$lang->relations_popup_edit}</a>	<div class="modal" id="rela_edit_{$rela[\'rid\']}" style="display: none;"><form action="member.php?action=profile&uid={$memprofile}" method="post" id="editrelation">			
+        'template' => $db->escape_string('<a onclick="$(\'#rela_edit_{$rela[\'rid\']}\').modal({ fadeDuration: 250, keepelement: true, zIndex: (typeof modal_zindex !== \'undefined\' ? modal_zindex : 9999) }); return false;" style="cursor: pointer;">{$lang->relations_popup_edit}</a>	<div class="modal" id="rela_edit_{$rela[\'rid\']}" style="display: none;"><form action="member.php?action=profile&uid={$memprofile[\'uid\']}" method="post" id="editrelation">			
 	<input type="hidden" class="textbox" name="r_uid" id="r_uid" size="10" maxlength="1155" value="{$rela[\'r_uid\']}"> 			<input type="hidden" class="textbox" name="r_reuid" id="r_reuid" size="10" maxlength="1155" value="{$rela[\'r_reuid\']}"> <input type="hidden" class="textbox" name="rid" id="rid" size="10" maxlength="1155" value="{$rela[\'rid\']}"> 
 <div class="npc_relations" style="width: 100%;">
   <div class="charaname">
@@ -1129,8 +1129,6 @@ function relations_profile()
         $r_job = htmlspecialchars($mybb->input['r_job']);
         $r_text = htmlspecialchars($mybb->input['r_text']);
         $r_ok = 0;
-
-        echo($r_reuid);
         if ($r_reuid == 0) {
             $r_ok = 1;
         }
