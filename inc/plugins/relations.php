@@ -38,8 +38,6 @@ function relations_info()
         "codename" => "",
         "compatibility" => "*"
     );
-
-
 }
 
 function relations_install()
@@ -61,7 +59,6 @@ function relations_install()
       `r_ok` int(10) NOT NULL DEFAULT 0,
           PRIMARY KEY (`rid`)
         ) ENGINE=MyISAM" . $db->build_create_table_collation());
-
     }
     // Einstellungen
     global $db, $mybb;
@@ -125,7 +122,7 @@ function relations_install()
             'value' => 'fid2',
             'disporder' => 6
         ),
-                // A select box
+        // A select box
         'relations_choose_birthday' => array(
             'title' => 'Wird in einem Profilfeld das Gebursdatum eingefügt?',
             'description' => 'Gebe hier die fid-ID an, in welchem der Geburtstag eingetragen wird. Sonst nutzt er das Mybb System:',
@@ -133,12 +130,12 @@ function relations_install()
             'value' => 0,
             'disporder' => 7
         ),
-                'relations_birthday_fid' => array(
+        'relations_birthday_fid' => array(
             'title' => 'Profilfeld für Geburtstag',
             'description' => 'Gebe hier die fid-ID an, in welchem das Geburtsdatum eingetragen wird:',
             'optionscode' => 'text',
             'value' => 'fid2',
-            'disporder' =>8
+            'disporder' => 8
         ),
         'relations_date' => array(
             'title' => 'Inplayzeitraum',
@@ -773,7 +770,7 @@ function relations_uninstall()
     $db->query("DELETE FROM " . TABLE_PREFIX . "settings WHERE name='relations_job'");
     $db->query("DELETE FROM " . TABLE_PREFIX . "settings WHERE name='relations_date'");
     $db->query("DELETE FROM " . TABLE_PREFIX . "settings WHERE name='relations_choose_birthday'");
-        $db->query("DELETE FROM " . TABLE_PREFIX . "settings WHERE name='relations_birthday_fid'");
+    $db->query("DELETE FROM " . TABLE_PREFIX . "settings WHERE name='relations_birthday_fid'");
     $db->delete_query("templates", "title LIKE '%relations%'");
 
     require_once MYBB_ADMIN_DIR . "inc/functions_themes.php";
@@ -818,7 +815,6 @@ function relations_activate()
         $alertType->setCanBeUserDisabled(true);
 
         $alertTypeManager->add($alertType);
-
     }
 
     require MYBB_ROOT . "/inc/adminfunctions_templates.php";
@@ -905,16 +901,15 @@ function relations_profile()
     foreach ($cat_setting as $cat) {
 
         $cat_options .= "<option value='{$cat}'>{$cat}</option>";
-
     }
 
     if ($ownuid != 0) {
         if ($ownuid == $memuid) {
             // man ist auf seinem eigenen Profil        
-            eval ("\$relations_form = \"" . $templates->get("relations_npc_form") . "\";");
+            eval("\$relations_form = \"" . $templates->get("relations_npc_form") . "\";");
         } elseif ($ownuid != $memuid) {
             // man ist auf einem fremden Profil
-            eval ("\$relations_form = \"" . $templates->get("relations_form") . "\";");
+            eval("\$relations_form = \"" . $templates->get("relations_form") . "\";");
         }
     }
 
@@ -994,7 +989,6 @@ function relations_profile()
                     $checked = "selected";
                 }
                 $cat_options .= "<option value='{$r_cat}' {$checked}>{$r_cat}</option>";
-
             }
             if ($rela['r_reuid'] == 0) {
 
@@ -1004,7 +998,7 @@ function relations_profile()
                 $age = $rela['r_age'] . " Jahre";
                 $job = $rela['r_job'];
                 $relatext = $parser->parse_message($rela['r_text'], $options);
-                eval ("\$relations_edit = \"" . $templates->get("relations_profile_edit_npc") . "\";");
+                eval("\$relations_edit = \"" . $templates->get("relations_profile_edit_npc") . "\";");
             } else {
 
                 $username = format_name($rela['username'], $rela['usergroup'], $rela['displaygroup']);
@@ -1015,82 +1009,78 @@ function relations_profile()
                     $avatar = $rela['avatar'];
                 }
                 $kind = $rela['r_kind'];
-           
+
                 if ($showage == 0) {
-                    if($birthdayfield == 0){
-                    if (!empty($rela['birthday'])) {
-                        // einmal den Geburtstag auseinandernehmen
-                        $explode_birthday = explode("-", $rela['birthday']);
+                    if ($birthdayfield == 0) {
+                        if (!empty($rela['birthday'])) {
+                            // einmal den Geburtstag auseinandernehmen
+                            $explode_birthday = explode("-", $rela['birthday']);
 
-                        // nun ist jeder Part vom Geburtstag ein eigener Array eingetrag. Jetzt zieh ich sie mir einzeln. Arrays beginnen immer bei 0, weswegen die erste Position die 0 ist.
-                        $birth_day = $explode_birthday[0];
-                        $birth_month = $explode_birthday[1];
-                        $birth_year = $explode_birthday[2];
+                            // nun ist jeder Part vom Geburtstag ein eigener Array eingetrag. Jetzt zieh ich sie mir einzeln. Arrays beginnen immer bei 0, weswegen die erste Position die 0 ist.
+                            $birth_day = $explode_birthday[0];
+                            $birth_month = $explode_birthday[1];
+                            $birth_year = $explode_birthday[2];
 
-                        $birth_year_count = strlen($birth_year);
+                            $birth_year_count = strlen($birth_year);
 
-                        // dann gucken wir mal, ob das Geburtsjahr 4 Ziffern hat, sonst müssen wir auffüllen.
-                        if ($birth_year_count < 4) {
-                            $zero = "";
-                            for ($i = $birth_year_count; $i <= 3; $i++) {
-                                $zero = "0";
+                            // dann gucken wir mal, ob das Geburtsjahr 4 Ziffern hat, sonst müssen wir auffüllen.
+                            if ($birth_year_count < 4) {
+                                $zero = "";
+                                for ($i = $birth_year_count; $i <= 3; $i++) {
+                                    $zero = "0";
+                                }
+                                $birthyear = $zero . $birth_year;
+                            } else {
+                                $birthyear = $birth_year;
                             }
-                            $birthyear = $zero . $birth_year;
 
+                            // wir formatieren Geburtstag neu :) und berechnen den Geburtstag daraus.
+
+                            $charabirthday = new DateTime($birth_day . "." . $birth_month . "." . $birthyear);
+                            $interval = $inplay->diff($charabirthday);
+                            $age = $interval->format("%Y Jahre");
                         } else {
-                            $birthyear = $birth_year;
+                            $age = "0 Jahre";
                         }
+                    } elseif ($birthdayfield == 1) {
 
-                        // wir formatieren Geburtstag neu :) und berechnen den Geburtstag daraus.
-
-                        $charabirthday = new DateTime($birth_day . "." . $birth_month . "." . $birthyear);
-                        $interval = $inplay->diff($charabirthday);
-                        $age = $interval->format("%Y Jahre");
-
-                    } else {
-                        $age = "0 Jahre";
-                    }
-                    } elseif($birthdayfield == 1){
-                       
-                  if (!empty($rela[$birthday_fid])) {
-                        // einmal den Geburtstag auseinandernehmen
-                        $explode_birthday = explode(".", $rela[$birthday_fid]);
+                        if (!empty($rela[$birthday_fid])) {
+                            // einmal den Geburtstag auseinandernehmen
+                            $explode_birthday = explode(".", $rela[$birthday_fid]);
 
 
-                        // nun ist jeder Part vom Geburtstag ein eigener Array eingetrag. Jetzt zieh ich sie mir einzeln. Arrays beginnen immer bei 0, weswegen die erste Position die 0 ist.
-                        $birth_day = sprintf('%02d',$explode_birthday[0]);
-                        $birth_month = sprintf('%02d',$explode_birthday[1]);
-                        $birth_year = $explode_birthday[2];
+                            // nun ist jeder Part vom Geburtstag ein eigener Array eingetrag. Jetzt zieh ich sie mir einzeln. Arrays beginnen immer bei 0, weswegen die erste Position die 0 ist.
+                            $birth_day = sprintf('%02d', $explode_birthday[0]);
+                            $birth_month = sprintf('%02d', $explode_birthday[1]);
+                            $birth_year = $explode_birthday[2];
 
-                        $birth_year_count = strlen($birth_year);
+                            $birth_year_count = strlen($birth_year);
 
-                        // dann gucken wir mal, ob das Geburtsjahr 4 Ziffern hat, sonst müssen wir auffüllen.
-                        if ($birth_year_count < 4) {
-                            $zero = "";
-                            for ($i = $birth_year_count; $i <= 3; $i++) {
-                                $zero = "0";
+                            // dann gucken wir mal, ob das Geburtsjahr 4 Ziffern hat, sonst müssen wir auffüllen.
+                            if ($birth_year_count < 4) {
+                                $zero = "";
+                                for ($i = $birth_year_count; $i <= 3; $i++) {
+                                    $zero = "0";
+                                }
+                                $birthyear = $zero . $birth_year;
+                            } else {
+                                $birthyear = $birth_year;
                             }
-                            $birthyear = $zero . $birth_year;
 
+                            // wir formatieren Geburtstag neu :) und berechnen den Geburtstag daraus.
+
+                            $charabirthday = new DateTime($birth_day . "." . $birth_month . "." . $birthyear);
+                            $interval = $inplay->diff($charabirthday);
+                            $age = $interval->format("%Y Jahre");
                         } else {
-                            $birthyear = $birth_year;
+                            $age = "0 Jahre";
                         }
-
-                        // wir formatieren Geburtstag neu :) und berechnen den Geburtstag daraus.
-
-                        $charabirthday = new DateTime($birth_day . "." . $birth_month . "." . $birthyear);
-                        $interval = $inplay->diff($charabirthday);
-                        $age = $interval->format("%Y Jahre");
-
-                    } else {
-                        $age = "0 Jahre";
-                    }
                     }
                 } else {
                     $age = $rela[$age_fid] . " Jahre";
                 }
 
-         
+
 
                 if ($showjob == 1) {
                     if (!empty($rela['jtitle'])) {
@@ -1102,20 +1092,19 @@ function relations_profile()
 
                 $relatext = $parser->parse_message($rela['r_text'], $options);
 
-                eval ("\$relations_edit = \"" . $templates->get("relations_profile_edit") . "\";");
-
+                eval("\$relations_edit = \"" . $templates->get("relations_profile_edit") . "\";");
             }
 
             if ($memuid == $ownuid) {
                 $options = "{$relations_edit} {$lang->relations_profile_inbetween} <a href='member.php?action=profile&delete_rela={$rela['rid']}'>{$lang->relations_profile_delete}</a>";
             }
 
-            eval ("\$relations_bit .= \"" . $templates->get("relations_profile_bit") . "\";");
+            eval("\$relations_bit .= \"" . $templates->get("relations_profile_bit") . "\";");
         }
-        eval ("\$relations_cat .= \"" . $templates->get("relations_profile_cat") . "\";");
+        eval("\$relations_cat .= \"" . $templates->get("relations_profile_cat") . "\";");
     }
 
-    eval ("\$relations_profile = \"" . $templates->get("relations_profile") . "\";");
+    eval("\$relations_profile = \"" . $templates->get("relations_profile") . "\";");
 
     // Relation ändern
     if (isset($mybb->input['editrelation'])) {
@@ -1172,7 +1161,6 @@ function relations_profile()
         $db->delete_query("relations", "rid = {$delete}");
         redirect("member.php?action=profile&uid={$memprofile['uid']}");
     }
-
 }
 
 function relations_global_alert()
@@ -1219,10 +1207,9 @@ function relations_global_alert()
             }
 
             if ($count != 0) {
-                eval ("\$relations_alerts .= \"" . $templates->get("relations_alert_other") . "\";");
+                eval("\$relations_alerts .= \"" . $templates->get("relations_alert_other") . "\";");
             }
         }
-
     }
 
     $get_relations = $db->query("SELECT *
@@ -1241,17 +1228,16 @@ function relations_global_alert()
 
         $lang->relations_alert = $lang->sprintf($lang->relations_alert, $count_own, $request);
         if ($count_own != 0) {
-            eval ("\$relations_alerts = \"" . $templates->get("relations_alert") . "\";");
+            eval("\$relations_alerts = \"" . $templates->get("relations_alert") . "\";");
         }
     }
-
 }
 
 function relations_usercp_nav()
 {
     global $db, $mybb, $templates, $usercpmenu, $lang;
     $lang->load('relations');
-    eval ("\$usercpmenu .= \"" . $templates->get("relations_usercp_nav") . "\";");
+    eval("\$usercpmenu .= \"" . $templates->get("relations_usercp_nav") . "\";");
 }
 
 
@@ -1308,7 +1294,7 @@ function relations_usercp()
 
             $options = "<a href='usercp.php?action=relations&accepted={$row['rid']}&uid={$row['r_uid']}' title='{$lang->relations_ucp_accept}'>{$lang->relations_ucp_accept_check}</a> {$lang->relations_inbetween}  <a href='usercp.php?action=relations&refuse={$row['rid']}&uid={$row['r_uid']}' title='{$lang->relations_ucp_refuse}'>{$lang->relations_ucp_refuse_x}</a>";
 
-            eval ("\$relations_request .= \"" . $templates->get("relations_usercp_bit") . "\";");
+            eval("\$relations_request .= \"" . $templates->get("relations_usercp_bit") . "\";");
         }
 
         if ($count_request == 0) {
@@ -1337,8 +1323,12 @@ function relations_usercp()
 
             $count_own++;
 
-            $get_user = get_user($row['r_uid']);
-            $charaname = build_profile_link($get_user['username'], $get_user['uid']);
+            if ($row['r_reuid'] != 0) {
+                $get_user = get_user($row['r_reuid']);
+                $charaname = build_profile_link($get_user['username'], $get_user['uid']);
+            } else {
+                $charaname = $row['r_npcname'];
+            }
             $kind = $row['r_kind'];
             $cat = $row['r_cat'];
             $relatext = $parser->parse_message($row['r_text'], $options);
@@ -1349,15 +1339,14 @@ function relations_usercp()
                     $checked = "selected";
                 }
                 $cat_options .= "<option value='{$r_cat}' {$checked}>{$r_cat}</option>";
-
             }
 
-            eval ("\$relations_edit = \"" . $templates->get("relations_edit") . "\";");
+            eval("\$relations_edit = \"" . $templates->get("relations_edit") . "\";");
 
 
             $options = "{$relations_edit} {$lang->relations_inbetween} <a href='usercp.php?action=relations&delete={$row['rid']}' title='{$lang->relations_ucp_delete}'>{$lang->relations_ucp_delete_x}</a>";
 
-            eval ("\$relations_own .= \"" . $templates->get("relations_usercp_bit") . "\";");
+            eval("\$relations_own .= \"" . $templates->get("relations_usercp_bit") . "\";");
         }
 
         if ($count_own == 0) {
@@ -1395,15 +1384,14 @@ function relations_usercp()
                     $checked = "selected";
                 }
                 $cat_options .= "<option value='{$r_cat}' {$checked}>{$r_cat}</option>";
-
             }
             $relations_addtoo = "";
-            eval ("\$relations_addtoo = \"" . $templates->get("relations_addtoo") . "\";");
+            eval("\$relations_addtoo = \"" . $templates->get("relations_addtoo") . "\";");
 
 
             $options = "{$relations_addtoo} {$lang->relations_inbetween} <a href='usercp.php?action=relations&delete={$row['rid']}' title='{$lang->relations_ucp_delete}'>{$lang->relations_ucp_delete_x}</a>";
 
-            eval ("\$relations_other .= \"" . $templates->get("relations_usercp_bit") . "\";");
+            eval("\$relations_other .= \"" . $templates->get("relations_usercp_bit") . "\";");
         }
 
         if ($count_other == 0) {
@@ -1445,7 +1433,7 @@ function relations_usercp()
 
         // Relationsanfrage ablehnen
 
-        if (isset($mybb->input['refuse'])) { 
+        if (isset($mybb->input['refuse'])) {
             $refuse = $mybb->input['refuse'];
             $rela_infos = $db->fetch_array($db->simple_select("relations", "*", "rid = {$refuse}"));
             $kind = $rela_infos['r_kind'];
@@ -1470,9 +1458,9 @@ function relations_usercp()
             redirect("usercp.php?action=relations");
         }
 
-        if (isset($mybb->input['delete'])) { 
+        if (isset($mybb->input['delete'])) {
             $delete = $mybb->input['delete'];
-          
+
             $db->delete_query("relations", "rid = {$delete}");
             redirect("usercp.php?action=relations");
         }
@@ -1485,10 +1473,10 @@ function relations_usercp()
             $r_cat = htmlspecialchars($mybb->input['r_cat']);
             $r_kind = htmlspecialchars($mybb->input['r_kind']);
             $r_text = htmlspecialchars($mybb->input['r_text']);
-        $r_ok = 0;
-        if ($r_reuid == 0) {
-            $r_ok = 1;
-        }
+            $r_ok = 0;
+            if ($r_reuid == 0) {
+                $r_ok = 1;
+            }
 
 
             $edit_request = array(
@@ -1542,13 +1530,9 @@ function relations_usercp()
         }
 
 
-        eval ("\$page = \"" . $templates->get("relations_usercp") . "\";");
+        eval("\$page = \"" . $templates->get("relations_usercp") . "\";");
         output_page($page);
     }
-
-
-
-
 }
 
 // Benachrichtungen generieren
@@ -1589,9 +1573,7 @@ function relations_alerts()
          *
          * @return void
          */
-        public function init()
-        {
-        }
+        public function init() {}
 
         /**
          * Build a link to an alert's content so that the system can redirect to it.
@@ -1650,9 +1632,7 @@ function relations_alerts()
          *
          * @return void
          */
-        public function init()
-        {
-        }
+        public function init() {}
 
         /**
          * Build a link to an alert's content so that the system can redirect to it.
@@ -1711,9 +1691,7 @@ function relations_alerts()
          *
          * @return void
          */
-        public function init()
-        {
-        }
+        public function init() {}
 
         /**
          * Build a link to an alert's content so that the system can redirect to it.
