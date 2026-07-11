@@ -33,7 +33,7 @@ function relations_info()
         "website" => "",
         "author" => "Ales",
         "authorsite" => "https://github.com/Ales12",
-        "version" => "2.0",
+        "version" => "3.0",
         "guid" => "",
         "codename" => "",
         "compatibility" => "*"
