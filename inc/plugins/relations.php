@@ -1203,7 +1203,7 @@ function relations_global_alert()
      ");
 
         $alert2 = $db->fetch_array($select_alert);
-        $count = mysqli_num_rows($select_alert);
+        $count = $db->num_rows($select_alert);
         if (isset($alert2['username'])) {
             $user = $alert2['username'];
         }
@@ -1226,7 +1226,7 @@ function relations_global_alert()
          and  r_reuid = '" . $mybb->user['uid'] . "'
     ");
 
-    $count_own = mysqli_num_rows($get_relations);
+    $count_own = $db->num_rows($get_relations);
     if ($mybb->user['uid'] != 0) {
         if ($count_own == '1') {
             $request = "Relationsanfrage";
