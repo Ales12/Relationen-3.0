@@ -997,7 +997,7 @@ function relations_profile()
                 $kind = $rela['r_kind'];
                 $age = $rela['r_age'] . " Jahre";
                 $job = $rela['r_job'];
-                $relatext = $parser->parse_message($rela['r_text'], $options);
+                $relatext = html_entity_decode($parser->parse_message($rela['r_text'], $options));
                 eval("\$relations_edit = \"" . $templates->get("relations_profile_edit_npc") . "\";");
             } else {
 
@@ -1090,7 +1090,7 @@ function relations_profile()
                     }
                 }
 
-                $relatext = $parser->parse_message($rela['r_text'], $options);
+                $relatext = html_entity_decode($parser->parse_message($rela['r_text'], $options));
 
                 eval("\$relations_edit = \"" . $templates->get("relations_profile_edit") . "\";");
             }
@@ -1290,7 +1290,7 @@ function relations_usercp()
             $charaname = build_profile_link($get_user['username'], $get_user['uid']);
             $kind = $row['r_kind'];
             $cat = $row['r_cat'];
-            $relatext =  $parser->parse_message($row['r_text'], $options);
+            $relatext =  html_entity_decode($parser->parse_message($row['r_text'], $options));
 
             $options = "<a href='usercp.php?action=relations&accepted={$row['rid']}&uid={$row['r_uid']}' title='{$lang->relations_ucp_accept}'>{$lang->relations_ucp_accept_check}</a> {$lang->relations_inbetween}  <a href='usercp.php?action=relations&refuse={$row['rid']}&uid={$row['r_uid']}' title='{$lang->relations_ucp_refuse}'>{$lang->relations_ucp_refuse_x}</a>";
 
@@ -1331,7 +1331,7 @@ function relations_usercp()
             }
             $kind = $row['r_kind'];
             $cat = $row['r_cat'];
-            $relatext =                 $parser->parse_message($row['r_text'], $options);
+            $relatext = html_entity_decode($parser->parse_message($row['r_text'], $options));
 
 
             foreach ($cat_setting as $r_cat) {
@@ -1378,7 +1378,7 @@ function relations_usercp()
             $charaname = build_profile_link($get_user['username'], $get_user['uid']);
             $kind = $row['r_kind'];
             $cat = $row['r_cat'];
-            $relatext = $parser->parse_message($row['r_text'], $options);
+            $relatext = html_entity_decode($parser->parse_message($row['r_text'], $options));
             foreach ($cat_setting as $r_cat) {
                 if ($r_cat == $row['r_cat']) {
                     $checked = "selected";
