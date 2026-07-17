@@ -33,7 +33,7 @@ function relations_info()
         "website" => "",
         "author" => "Ales",
         "authorsite" => "https://github.com/Ales12",
-        "version" => "3.0",
+        "version" => "2.0",
         "guid" => "",
         "codename" => "",
         "compatibility" => "*"
@@ -216,7 +216,7 @@ function relations_install()
 
     $insert_array = array(
         'title' => 'relations_edit',
-        'template' => $db->escape_string('<a onclick="$(\'#rela_edit\').modal({ fadeDuration: 250, keepelement: true, zIndex: (typeof modal_zindex !== \'undefined\' ? modal_zindex : 9999) }); return false;" style="cursor: pointer;">{$lang->relations_popup_edit}</a>	<div class="modal" id="rela_edit" style="display: none;"><form action="usercp.php?action=relations" method="post" id="editrelation">			
+        'template' => $db->escape_string('<a onclick="$(\'#rela_edit{$row[\'rid\']}\').modal({ fadeDuration: 250, keepelement: true, zIndex: (typeof modal_zindex !== \'undefined\' ? modal_zindex : 9999) }); return false;" style="cursor: pointer;">{$lang->relations_popup_edit}</a>	<div class="modal" id="rela_edit{$row[\'rid\']}" style="display: none;"><form action="usercp.php?action=relations" method="post" id="editrelation">			
 	<input type="hidden" class="textbox" name="r_uid" id="r_uid" size="10" maxlength="1155" value="{$row[\'r_uid\']}"> 			<input type="hidden" class="textbox" name="r_reuid" id="r_reuid" size="10" maxlength="1155" value="{$row[\'r_reuid\']}"> <input type="hidden" class="textbox" name="rid" id="rid" size="10" maxlength="1155" value="{$row[\'rid\']}"> 
 <div class="relations" style="width: 100%;">
   <div class="relationscat">		<div class="tcat"><strong>{$lang->relations_cat}</strong></div>
@@ -1094,11 +1094,7 @@ function relations_profile()
                     }
                 }
 
-                $relatext = html_entity_decode(
-                    $parser->parse_message($row['r_text'], $options),
-                    ENT_QUOTES | ENT_HTML5,
-                    'UTF-8'
-                );
+                $relatext = $parser->parse_message($row['r_text'], $options);
 
                 eval("\$relations_edit = \"" . $templates->get("relations_profile_edit") . "\";");
             }
@@ -1203,7 +1199,7 @@ function relations_global_alert()
      ");
 
         $alert2 = $db->fetch_array($select_alert);
-        $count = $db->num_rows($select_alert);
+        $count = mysqli_num_rows($select_alert);
         if (isset($alert2['username'])) {
             $user = $alert2['username'];
         }
@@ -1226,7 +1222,7 @@ function relations_global_alert()
          and  r_reuid = '" . $mybb->user['uid'] . "'
     ");
 
-    $count_own = $db->num_rows($get_relations);
+    $count_own = mysqli_num_rows($get_relations);
     if ($mybb->user['uid'] != 0) {
         if ($count_own == '1') {
             $request = "Relationsanfrage";
@@ -1298,11 +1294,7 @@ function relations_usercp()
             $charaname = build_profile_link($get_user['username'], $get_user['uid']);
             $kind = $row['r_kind'];
             $cat = $row['r_cat'];
-            $relatext = html_entity_decode(
-                $parser->parse_message($row['r_text'], $options),
-                ENT_QUOTES | ENT_HTML5,
-                'UTF-8'
-            );
+            $relatext =  $parser->parse_message($row['r_text'], $options);
 
             $options = "<a href='usercp.php?action=relations&accepted={$row['rid']}&uid={$row['r_uid']}' title='{$lang->relations_ucp_accept}'>{$lang->relations_ucp_accept_check}</a> {$lang->relations_inbetween}  <a href='usercp.php?action=relations&refuse={$row['rid']}&uid={$row['r_uid']}' title='{$lang->relations_ucp_refuse}'>{$lang->relations_ucp_refuse_x}</a>";
 
@@ -1343,11 +1335,7 @@ function relations_usercp()
             }
             $kind = $row['r_kind'];
             $cat = $row['r_cat'];
-            $relatext = html_entity_decode(
-                $parser->parse_message($row['r_text'], $options),
-                ENT_QUOTES | ENT_HTML5,
-                'UTF-8'
-            );
+            $relatext =                 $parser->parse_message($row['r_text'], $options);
 
 
             foreach ($cat_setting as $r_cat) {
@@ -1394,11 +1382,7 @@ function relations_usercp()
             $charaname = build_profile_link($get_user['username'], $get_user['uid']);
             $kind = $row['r_kind'];
             $cat = $row['r_cat'];
-            $relatext = html_entity_decode(
-                $parser->parse_message($row['r_text'], $options),
-                ENT_QUOTES | ENT_HTML5,
-                'UTF-8'
-            );
+            $relatext = $parser->parse_message($row['r_text'], $options);
             foreach ($cat_setting as $r_cat) {
                 if ($r_cat == $row['r_cat']) {
                     $checked = "selected";
