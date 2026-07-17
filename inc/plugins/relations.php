@@ -997,11 +997,7 @@ function relations_profile()
                 $kind = $rela['r_kind'];
                 $age = $rela['r_age'] . " Jahre";
                 $job = $rela['r_job'];
-                $relatext = html_entity_decode(
-                    $parser->parse_message($row['r_text'], $options),
-                    ENT_QUOTES | ENT_HTML5,
-                    'UTF-8'
-                );
+                $relatext = $parser->parse_message($row['r_text'], $options);
                 eval("\$relations_edit = \"" . $templates->get("relations_profile_edit_npc") . "\";");
             } else {
 
