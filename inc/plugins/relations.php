@@ -997,7 +997,7 @@ function relations_profile()
                 $kind = $rela['r_kind'];
                 $age = $rela['r_age'] . " Jahre";
                 $job = $rela['r_job'];
-                $relatext = $parser->parse_message($row['r_text'], $options);
+                $relatext = $parser->parse_message($rela['r_text'], $options);
                 eval("\$relations_edit = \"" . $templates->get("relations_profile_edit_npc") . "\";");
             } else {
 
@@ -1090,7 +1090,7 @@ function relations_profile()
                     }
                 }
 
-                $relatext = $parser->parse_message($row['r_text'], $options);
+                $relatext = $parser->parse_message($rela['r_text'], $options);
 
                 eval("\$relations_edit = \"" . $templates->get("relations_profile_edit") . "\";");
             }
