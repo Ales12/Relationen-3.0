@@ -181,7 +181,7 @@ function relations_install()
 				<input type="text" class="textbox" name="r_kind" id="r_kind" size="40" maxlength="1155" placeholder="Beziehungsstatus">
 
 	</div>
-  <div class="relationstext">		<<textarea class="textarea relations-textarea" name="r_text" id="r_text" rows="3" cols="15" style="width: 95%" placeholder="Beschreibe hier kurz die Beziehung deines Charakters zu {$memprofile['username']}."  maxlength="500"></textarea>
+  <div class="relationstext"><textarea class="textarea relations-textarea" name="r_text" id="r_text" rows="3" cols="15" style="width: 95%" placeholder="Beschreibe hier kurz die Beziehung deines Charakters zu {$memprofile[\'username\']}."  maxlength="500"></textarea>
 	  <div class="relations-counter">
     <span class="relations-count">0</span> / 500 Zeichen
 </div>
@@ -258,7 +258,7 @@ function relations_install()
 				<input type="text" class="textbox" name="r_kind" id="r_kind" size="40" maxlength="1155" placeholder="Beziehungsstatus">
 
 	</div>
-  <div class="relationstext">		<textarea class="textarea relations-textarea" name="r_text" id="r_text" rows="3" cols="15"  maxlength="500" style="width: 95%" placeholder="Beschreibe hier kurz die Beziehung deines Charakters zu {$memprofile['username']}."  maxlength="500"></textarea>
+  <div class="relationstext">		<textarea class="textarea relations-textarea" name="r_text" id="r_text" rows="3" cols="15"  maxlength="500" style="width: 95%" placeholder="Beschreibe hier kurz die Beziehung deines Charakters zu {$memprofile[\'username\']}."  maxlength="500"></textarea>
 	  <div class="relations-counter">
     <span class="relations-count">0</span> / 500 Zeichen
 </div>
@@ -297,7 +297,7 @@ function relations_install()
 		<div class="tcat"><strong>{$lang->relations_job}</strong></div>
 			<input type="text" class="textbox" name="r_job" id="r_job" size="40" maxlength="1155" placeholder="Beruf">
 	</div>
-  <div class="relationstext"><textarea class="textarea relations-textarea" name="r_text" id="r_text" rows="3" cols="15" style="width: 95%" placeholder="Beschreibe hier kurz die Beziehung zwischen {$memprofile['username']} und den NPC." maxlength="500"></textarea>
+  <div class="relationstext"><textarea class="textarea relations-textarea" name="r_text" id="r_text" rows="3" cols="15" style="width: 95%" placeholder="Beschreibe hier kurz die Beziehung zwischen {$memprofile[\'username\']} und den NPC." maxlength="500"></textarea>
 
 <div class="relations-counter">
     <span class="relations-count">0</span> / 500 Zeichen
@@ -384,7 +384,7 @@ function relations_install()
 				<input type="text" class="textbox" name="r_kind" id="r_kind" size="40" maxlength="1155" value="{$rela[\'r_kind\']}">
 
 	</div>
-  <div class="relationstext"><textarea class="textarea relations-textarea" name="r_text" id="r_text" rows="3" cols="15" style="width: 95%"  maxlength="500">{$rela['r_text']}</textarea>
+  <div class="relationstext"><textarea class="textarea relations-textarea" name="r_text" id="r_text" rows="3" cols="15" style="width: 95%"  maxlength="500">{$rela[\'r_text\']}</textarea>
 
 <div class="relations-counter">
     <span class="relations-count">0</span> / 500 Zeichen
@@ -424,7 +424,7 @@ function relations_install()
 		<div class="tcat"><strong>{$lang->relations_job}</strong></div>
 			<input type="text" class="textbox" name="r_job" id="r_job" size="40" maxlength="1155" value="{$rela[\'r_job\']}">
 	</div>
-  <div class="relationstext"><textarea class="textarea relations-textarea" name="r_text" id="r_text" rows="3" cols="15" style="width: 95%" maxlength="500">{$rela['r_text']}</textarea>
+  <div class="relationstext"><textarea class="textarea relations-textarea" name="r_text" id="r_text" rows="3" cols="15" style="width: 95%" maxlength="500">{$rela[\'r_text\']}</textarea>
 
 <div class="relations-counter">
     <span class="relations-count">0</span> / 500 Zeichen
@@ -825,6 +825,7 @@ function relations_activate()
 
     require MYBB_ROOT . "/inc/adminfunctions_templates.php";
     find_replace_templatesets("member_profile", "#" . preg_quote('{$bannedbit}') . "#i", '{$bannedbit}{$relations_profile}');
+    find_replace_templatesets("member_profile", "#" . preg_quote('{$headerinclude}') . "#i", '{$headerinclude}	<script src="{$mybb->settings[\'bburl\']}/jscripts/relations.js"></script>');
     find_replace_templatesets("header", "#" . preg_quote('{$pm_notice}') . "#i", '{$relations_alerts} {$pm_notice}');
 }
 
@@ -847,6 +848,7 @@ function relations_deactivate()
 
     require MYBB_ROOT . "/inc/adminfunctions_templates.php";
     find_replace_templatesets("member_profile", "#" . preg_quote('{$relations_profile}') . "#i", '', 0);
+    find_replace_templatesets("member_profile", "#" . preg_quote('<script src="{$mybb->settings[\'bburl\']}/jscripts/relations.js"></script>') . "#i", '', 0);
     find_replace_templatesets("header", "#" . preg_quote('{$relations_alerts}') . "#i", '', 0);
 }
 // ADMIN-CP PEEKER
