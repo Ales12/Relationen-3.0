@@ -35,9 +35,10 @@ Wenn du schon eine vorherige Version von diesen Plugin hast und nun auch den Cou
 **Anzupassende Templates**: pairview_add, relations_form, relations_npc_form, relations_profile_edit, relations_profile_edit_npc
 <br />
 *suche* 
-``<textarea class="textarea" name="r_text"``
-*ersetze mit*
-``<textarea class="textarea relations-textarea" name="r_text" maxlength="500"``
+```<textarea class="textarea" name="r_text"```
+<br />*ersetze mit*
+```<textarea class="textarea relations-textarea" name="r_text" maxlength="500"```
+<br />
 *füge darunter ein*
 ```
 <div class="relations-counter">
