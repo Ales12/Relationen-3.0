@@ -29,6 +29,24 @@ Header
 ```
 {$relations_alerts}
 ```
+## Countererweiterung
+Wenn du schon eine vorherige Version von diesen Plugin hast und nun auch den Counter haben möchtest, musst du folgendes anpassen.
+<br />
+**Anzupassende Templates**: pairview_add, relations_form, relations_npc_form, relations_profile_edit, relations_profile_edit_npc
+<br />
+*suche* 
+``<textarea class="textarea" name="r_text"``
+*ersetze mit*
+``<textarea class="textarea relations-textarea" name="r_text" maxlength="500"``
+*füge darunter ein*
+```
+<div class="relations-counter">
+    <span class="relations-count">0</span> / 500 Zeichen
+</div>
+```
+<br /> <br />
+Lade die Javascript herunter und lade es in den korrekten Order auf deinen Server. Füge dann folgendes in **relations_usercp** und **member_profile** in den Headerbereich ein:
+``	<script src="{$mybb->settings['bburl']}/jscripts/relations.js"></script>``
 
 ## neue CSS
 relations.css
@@ -234,22 +252,3 @@ border-bottom: 1px solid #0f0f0f;
 	padding: 5px;
 }
 ```
-
-### Counter erweiterung
-Wenn du schon eine vorherige Version von diesen Plugin hast und nun auch den Counter haben möchtest, musst du folgendes anpassen.
-<br />
-**Anzupassende Templates**: pairview_add, relations_form, relations_npc_form, relations_profile_edit, relations_profile_edit_npc
-<br />
-*suche* 
-``<textarea class="textarea" name="r_text"``
-*ersetze mit*
-``<textarea class="textarea relations-textarea" name="r_text" maxlength="500"``
-*füge darunter ein*
-```
-<div class="relations-counter">
-    <span class="relations-count">0</span> / 500 Zeichen
-</div>
-```
-<br /> <br />
-Lade die Javascript herunter und lade es in den korrekten Order auf deinen Server. Füge dann folgendes in **relations_usercp** und **member_profile** in den Headerbereich ein:
-``	<script src="{$mybb->settings['bburl']}/jscripts/relations.js"></script>``
